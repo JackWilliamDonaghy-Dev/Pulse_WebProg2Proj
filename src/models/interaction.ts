@@ -24,6 +24,8 @@ const interactionSchema = new Schema<IInteraction>({
     notes: { type: String, default: "" }
 }, { timestamps: true });
 
+interactionSchema.index({ personId: 1, date: -1 });
+
 export const InteractionModel = model<IInteraction>(
     "Interaction", interactionSchema, "Interactions"
 );
@@ -79,3 +81,4 @@ export const createInteractionZSchema = z.object({
 });
 
 export const updateInteractionZSchema = createInteractionZSchema.partial();
+

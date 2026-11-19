@@ -4,8 +4,9 @@ import { HydratedDocument } from "mongoose";
 
 export class InteractionService {
 
-    async getAllInteractions(): Promise<IInteraction[]> {
-        return await InteractionModel.find().lean();
+    async getAllInteractions(personId?: string): Promise<IInteraction[]> {
+        const filter = personId ? { personId } : {};
+        return await InteractionModel.find(filter).sort({ date: -1 }).lean();
     }
 
     async getInteractionById(id: string): Promise<IInteraction | null> {
@@ -27,3 +28,4 @@ export class InteractionService {
         return await InteractionModel.findByIdAndDelete(id).lean();
     }
 }
+

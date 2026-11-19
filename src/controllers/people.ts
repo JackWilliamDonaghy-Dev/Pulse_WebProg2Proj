@@ -1,6 +1,7 @@
 
 import { Request, Response } from "express";
 import { PersonService } from "../services/people";
+import { InteractionModel } from "../models/interaction";
 
 const personService = new PersonService();
 
@@ -86,6 +87,8 @@ const personService = new PersonService();
  *     responses:
  *       200:
  *         description: Person deleted
+ *       409:
+ *         description: The person still has interactions
  *       404:
  *         description: Person not found
  *       500:
@@ -147,6 +150,10 @@ export class PersonController {
     deletePerson = async (req: Request, res: Response): Promise<void> => {
         try {
             const id = String(req.params.id);
+            if (await InteractionModel.exists({ personId: id })) {
+                res.status(409).json({ message: "Delete this contact's interactions before deleting the contact." });
+                return;
+            }
             const person = await personService.deletePerson(id);
 
             if (!person) {
@@ -160,3 +167,4 @@ export class PersonController {
         }
     };
 }
+
