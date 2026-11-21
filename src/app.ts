@@ -4,9 +4,10 @@ import personRoutes from "./routes/people";
 import interactionRoutes from "./routes/interactions";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "./config/swagger";
+import cors from "cors";
 
 export const app: Application = express();
-
+app.use(cors());
 app.use(express.json());
 
 app.use((req, _res, next) => {
