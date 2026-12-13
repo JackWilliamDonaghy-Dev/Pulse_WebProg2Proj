@@ -19,3 +19,40 @@ Content-Type: application/json
     "email": "invalid",
     "password": "123"
 }
+
+### Successful login
+# @name login
+POST {{endpoint}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "test@example.com",
+    "password": "PulseTest123"
+}
+
+### Incorrect password
+POST {{endpoint}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "test@example.com",
+    "password": "WrongPassword"
+}
+
+### Non-existent user
+POST {{endpoint}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "nonexistent@example.com",
+    "password": "PulseTest123"
+}
+
+### Invalid login input
+POST {{endpoint}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "invalid",
+    "password": ""
+}
