@@ -6,8 +6,13 @@ import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "./config/swagger";
 import cors from "cors";
 import { errorHandler } from "./middleware/error.middleware";
+import authRoutes from './routes/auth';
 
 export const app: Application = express();
+
+//Authentication routes
+app.use('/api/v1/auth', authRoutes);
+
 app.use(cors());
 app.use(express.json());
 

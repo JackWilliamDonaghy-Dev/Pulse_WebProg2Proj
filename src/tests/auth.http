@@ -1,0 +1,21 @@
+@endpoint = http://localhost:3000/api/v1
+
+### Register a user
+POST {{endpoint}}/auth/register
+Content-Type: application/json
+
+{
+    "name": "Test User",
+    "email": "test@example.com",
+    "password": "PulseTest123"
+}
+
+### Invalid registration
+POST {{endpoint}}/auth/register
+Content-Type: application/json
+
+{
+    "name": "",
+    "email": "invalid",
+    "password": "123"
+}
