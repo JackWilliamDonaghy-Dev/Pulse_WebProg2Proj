@@ -60,27 +60,31 @@ export class AuthService {
 
   async login(email: string, password: string): Promise<string> {
 
-  const user = await UserModel.findOne({ email })
+    const user = await UserModel.findOne({ email }).select('+passwordHash');
 
-  if (!user) {
-    throw new UnauthorizedError("Invalid email or password");
+    if (!user) {
+      throw new UnauthorizedError("Invalid email or password");
+    }
+
+    const valid = await argon2.verify(user.passwordHash, password);
+    if (!valid) throw new UnauthorizedError("Invalid email or password");
+
+    // If we've raised the hash settings since this user registered,
+    // re-hash now while we have their plain-text password.
+
+    if (argon2.needsRehash(user.passwordHash, hashOptions)) {
+      user.passwordHash = await argon2.hash(password, hashOptions);
+      await user.save();
+    }
+
+    return this.createToken({ sub: user._id.toString(), email: user.email });
   }
 
-  const valid = await argon2.verify(user.passwordHash, password);
-  if (!valid) throw new UnauthorizedError("Invalid email or password");
-
-  // If we've raised the hash settings since this user registered,
-  // re-hash now while we have their plain-text password.
-
-  if (argon2.needsRehash(user.passwordHash, hashOptions)) {
-    user.passwordHash = await argon2.hash(password, hashOptions);
-    await user.save();
+  async getUserById(id: string): Promise<PublicUser> {
+    const user = await UserModel.findById(id).lean();
+    if (!user) throw new UnauthorizedError('User not found');
+    return { _id: user._id.toString(), name: user.name, email: user.email };
   }
-
-  return this.createToken({ sub: user._id.toString(), email: user.email });
-}
-
-
 }
 
 

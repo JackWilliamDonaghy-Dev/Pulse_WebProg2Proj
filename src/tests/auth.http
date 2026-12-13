@@ -56,3 +56,27 @@ Content-Type: application/json
     "email": "invalid",
     "password": ""
 }
+
+@accessToken = {{login.response.body.token}}
+
+### Get current user without token
+GET {{endpoint}}/auth/me
+
+### Get current user with token
+GET {{endpoint}}/auth/me
+Authorization: Bearer {{accessToken}}
+
+### Get people without token
+GET {{endpoint}}/people
+
+### Get people with token
+GET {{endpoint}}/people
+Authorization: Bearer {{accessToken}}
+
+### Get people with invalid token
+GET {{endpoint}}/people
+Authorization: Bearer invalidToken
+
+### Get interactions with token
+GET {{endpoint}}/interactions
+Authorization: Bearer {{accessToken}}
