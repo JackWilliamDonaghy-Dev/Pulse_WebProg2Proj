@@ -5,6 +5,7 @@ import interactionRoutes from "./routes/interactions";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "./config/swagger";
 import cors from "cors";
+import { errorHandler } from "./middleware/error.middleware";
 
 export const app: Application = express();
 app.use(cors());
@@ -19,7 +20,9 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use("/api/v1/people", personRoutes);
 app.use("/api/v1/interactions", interactionRoutes);
+app.use(errorHandler);
 
+//Old routes for testing purposes
 app.get("/api/people", async (_req: Request, res: Response) => {
     res.status(200).json({});
 });
@@ -27,3 +30,5 @@ app.get("/api/people", async (_req: Request, res: Response) => {
 app.get("/ping", async (_req: Request, res: Response) => {
     res.status(200).json({ message: "hello from Pulse" });
 });
+
+
