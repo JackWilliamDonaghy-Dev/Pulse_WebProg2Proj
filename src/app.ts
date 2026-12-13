@@ -20,7 +20,6 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use("/api/v1/people", personRoutes);
 app.use("/api/v1/interactions", interactionRoutes);
-app.use(errorHandler);
 
 //Old routes for testing purposes
 app.get("/api/people", async (_req: Request, res: Response) => {
@@ -32,3 +31,5 @@ app.get("/ping", async (_req: Request, res: Response) => {
 });
 
 
+//Error handling middleware should be the last middleware added
+app.use(errorHandler);

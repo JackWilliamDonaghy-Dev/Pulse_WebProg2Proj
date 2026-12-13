@@ -2,10 +2,10 @@ import { Request, Response, NextFunction } from "express";
 import { AppError } from "../utils/apperrors";
 
 export const errorHandler = (
-    error: unknown,
-    req: Request,
+     error: unknown,
+    _req: Request,
     res: Response,
-    next: NextFunction
+    _next: NextFunction
 ): void => {
     if (error instanceof AppError) {
         res.status(error.statusCode).json({

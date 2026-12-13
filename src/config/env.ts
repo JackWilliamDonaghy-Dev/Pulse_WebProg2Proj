@@ -9,8 +9,9 @@ if (jwtSecret.length < 32) {
 }
 
 export const env = {
-
-port: Number(process.env.PORT ?? 3001),
-nodeEnv: process.env.NODE_ENV ?? "development",
-mongoURI: process.env.MONGODB_URI ?? "",
+    port: Number(process.env.PORT ?? 3001),
+    nodeEnv: process.env.NODE_ENV ?? "development",
+    mongoURI: process.env.MONGODB_URI ?? "",
+    jwtSecret: jwtSecret,
+    jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? "30m"
 };
