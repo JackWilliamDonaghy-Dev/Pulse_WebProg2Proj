@@ -57,6 +57,8 @@ Content-Type: application/json
     "password": ""
 }
 
+//Token Testing
+
 @accessToken = {{login.response.body.token}}
 
 ### Get current user without token
@@ -80,3 +82,13 @@ Authorization: Bearer invalidToken
 ### Get interactions with token
 GET {{endpoint}}/interactions
 Authorization: Bearer {{accessToken}}
+
+### Duplicate registration - Expected 409
+POST {{endpoint}}/auth/register
+Content-Type: application/json
+
+{
+    "name": "Duplicate User",
+    "email": "test@example.com",
+    "password": "PulseTest123"
+}

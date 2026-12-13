@@ -1,4 +1,3 @@
-
 import swaggerJSDoc from "swagger-jsdoc";
 
 const options: swaggerJSDoc.Options = {
@@ -11,21 +10,21 @@ const options: swaggerJSDoc.Options = {
         },
         servers: [
             { url: "/api/v1" }
+        ],
+        components: {
+            securitySchemes: {
+                BearerAuth: {
+                    type: "http",
+                    scheme: "bearer",
+                    bearerFormat: "JWT"
+                }
+            }
+        },
+        security: [
+            { BearerAuth: [] }
         ]
     },
-    apis: ["./src/controllers/*.ts", "./src/models/*.ts"],
-    components: {
-        securitySchemes: {
-            BearerAuth: {
-                type: "http",
-                scheme: "bearer",
-                bearerFormat: "JWT"
-            }
-        }
-    },
-    security: [
-        { BearerAuth: [] }
-    ]
+    apis: ["./src/controllers/*.ts", "./src/models/*.ts"]
 };
 
 export const swaggerSpec = swaggerJSDoc(options);

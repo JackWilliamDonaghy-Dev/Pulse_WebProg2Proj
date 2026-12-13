@@ -13,6 +13,7 @@ export class AuthController {
  *     summary: Register a new user
  *     tags:
  *       - Auth
+ *     security: []
  *     requestBody:
  *       required: true
  *       content:
@@ -77,7 +78,6 @@ export class AuthController {
    *     summary: Get the logged-in user
    *     tags:
    *       - Auth
-   *        security:
    *     responses:
    *       200:
    *         description: The user the token belongs to
