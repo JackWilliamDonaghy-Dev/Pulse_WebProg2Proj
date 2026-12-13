@@ -78,4 +78,7 @@ export const createInteractionZSchema = z.object({
     notes: z.string().optional()
 });
 
-export const updateInteractionZSchema = createInteractionZSchema.partial();
+export const updateInteractionZSchema = createInteractionZSchema
+    .omit({ personId: true })
+    .partial()
+    .strict();

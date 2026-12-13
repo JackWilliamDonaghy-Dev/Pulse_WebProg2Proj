@@ -1,0 +1,95 @@
+@endpoint = http://localhost:3000/api/v1
+@emailA = owner-a@example.com
+@emailB = owner-b@example.com
+@password = PulseOwnerTest123
+
+@tokenA = {{loginA.response.body.$.token}}
+@tokenB = {{loginB.response.body.$.token}}
+@contactId = {{createContact.response.body.$._id}}
+
+# Run requests from top to bottom. Tokens and contact ID are captured automatically.
+# Setup: registration returns 201 the first time, or 409 if the account already exists.
+
+### Setup A - Register User A
+POST {{endpoint}}/auth/register
+Content-Type: application/json
+
+{
+    "name": "Owner A",
+    "email": "{{emailA}}",
+    "password": "{{password}}"
+}
+
+### Setup B - Register User B
+POST {{endpoint}}/auth/register
+Content-Type: application/json
+
+{
+    "name": "Owner B",
+    "email": "{{emailB}}",
+    "password": "{{password}}"
+}
+
+### Test 1 - Login as User A (200)
+# @name loginA
+POST {{endpoint}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "{{emailA}}",
+    "password": "{{password}}"
+}
+
+### Test 2 - Create a contact as User A (201)
+# @name createContact
+POST {{endpoint}}/people
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{
+    "firstName": "Ownership",
+    "lastName": "Test Contact",
+    "frequencyDays": 7,
+    "lastContacted": null,
+    "openers": []
+}
+
+### Test 3 - List User A's contacts (200; new contact should be present)
+GET {{endpoint}}/people
+Authorization: Bearer {{tokenA}}
+
+### Test 4 - Login as User B (200)
+# @name loginB
+POST {{endpoint}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "{{emailB}}",
+    "password": "{{password}}"
+}
+
+### Test 5 - List User B's contacts (200; User A's new contact must be absent)
+GET {{endpoint}}/people
+Authorization: Bearer {{tokenB}}
+
+### Test 6 - User B attempts to update User A's contact (403)
+PUT {{endpoint}}/people/{{contactId}}
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+
+{
+    "frequencyDays": 99
+}
+
+### Test 7 - User B attempts to delete User A's contact (403)
+DELETE {{endpoint}}/people/{{contactId}}
+Authorization: Bearer {{tokenB}}
+
+### Additional verification - User A's contact still exists and frequencyDays is 7 (200)
+GET {{endpoint}}/people/{{contactId}}
+Authorization: Bearer {{tokenA}}
+
+### Optional cleanup - User A deletes their own test contact (200)
+# Only run after completing the tests. Skip to retain the contact for Stage B.
+DELETE {{endpoint}}/people/{{contactId}}
+Authorization: Bearer {{tokenA}}

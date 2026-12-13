@@ -1,7 +1,9 @@
-import { Schema, model } from "mongoose";
+import { Schema, model, Types } from "mongoose";
 import { z } from "zod";
 
+
 export interface IPerson {
+    ownerId: Types.ObjectId;
     firstName: string;
     lastName: string;
     frequencyDays: number;
@@ -12,6 +14,7 @@ export interface IPerson {
 
 
 const personSchema = new Schema<IPerson>({
+    ownerId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     firstName: { type: String, required: true },
     lastName: { type: String, required: true },
     frequencyDays: { type: Number, required: true, min: 1 },

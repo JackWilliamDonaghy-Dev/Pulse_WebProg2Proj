@@ -1,0 +1,152 @@
+@endpoint = http://localhost:3000/api/v1
+@emailA = owner-a@example.com
+@emailB = owner-b@example.com
+@password = PulseOwnerTest123
+@tokenA = {{loginA.response.body.$.token}}
+@tokenB = {{loginB.response.body.$.token}}
+@contactId = {{createContact.response.body.$._id}}
+@contactBId = {{createContactB.response.body.$._id}}
+@interactionId = {{createInteraction.response.body.$._id}}
+
+# Requires the two demonstration accounts from auth2.http.
+# Run top to bottom. Creates fresh test records; no manual token copying.
+
+### Login as User A (200)
+# @name loginA
+POST {{endpoint}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "{{emailA}}",
+    "password": "{{password}}"
+}
+
+### Login as User B (200)
+# @name loginB
+POST {{endpoint}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "{{emailB}}",
+    "password": "{{password}}"
+}
+
+### Create User A's contact (201)
+# @name createContact
+POST {{endpoint}}/people
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{
+    "firstName": "Interaction Ownership",
+    "lastName": "Test A",
+    "frequencyDays": 7
+}
+
+### Create User B's contact (201)
+# @name createContactB
+POST {{endpoint}}/people
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+
+{
+    "firstName": "Interaction Ownership",
+    "lastName": "Test B",
+    "frequencyDays": 7
+}
+
+### 1. User A creates an interaction (201)
+# @name createInteraction
+POST {{endpoint}}/interactions
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{
+    "personId": "{{contactId}}",
+    "date": "2026-12-13T12:00:00.000Z",
+    "type": "call",
+    "notes": "Ownership test"
+}
+
+### 2. User A lists interactions for their contact (200; new interaction present)
+GET {{endpoint}}/interactions?personId={{contactId}}
+Authorization: Bearer {{tokenA}}
+
+### 3. User B lists all their interactions (200; User A's interaction absent)
+GET {{endpoint}}/interactions
+Authorization: Bearer {{tokenB}}
+
+### 4. User B tries to filter by User A's contact (403)
+GET {{endpoint}}/interactions?personId={{contactId}}
+Authorization: Bearer {{tokenB}}
+
+### 5. User B tries to read User A's interaction directly (403)
+GET {{endpoint}}/interactions/{{interactionId}}
+Authorization: Bearer {{tokenB}}
+
+### 6. User B tries to create an interaction for User A's contact (403)
+POST {{endpoint}}/interactions
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+
+{
+    "personId": "{{contactId}}",
+    "date": "2026-12-13T12:00:00.000Z",
+    "type": "message",
+    "notes": "Must not be created"
+}
+
+### 7. User B tries to update User A's interaction (403)
+PUT {{endpoint}}/interactions/{{interactionId}}
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+
+{
+    "notes": "Must not change"
+}
+
+### 8. User B tries to delete User A's interaction (403)
+DELETE {{endpoint}}/interactions/{{interactionId}}
+Authorization: Bearer {{tokenB}}
+
+### 9. User A tries to reassign an interaction to User B's contact (400)
+PUT {{endpoint}}/interactions/{{interactionId}}
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{
+    "personId": "{{contactBId}}"
+}
+
+### 10. User A verifies the interaction is unchanged (200)
+GET {{endpoint}}/interactions/{{interactionId}}
+Authorization: Bearer {{tokenA}}
+
+### 11. User A updates their own interaction (200)
+PUT {{endpoint}}/interactions/{{interactionId}}
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{
+    "notes": "Updated by the owner"
+}
+
+### 12. User A tries to delete a contact that has interactions (409)
+DELETE {{endpoint}}/people/{{contactId}}
+Authorization: Bearer {{tokenA}}
+
+### 13. User A deletes their own interaction (200)
+DELETE {{endpoint}}/interactions/{{interactionId}}
+Authorization: Bearer {{tokenA}}
+
+### 14. Verify deleted interaction is missing (404)
+GET {{endpoint}}/interactions/{{interactionId}}
+Authorization: Bearer {{tokenA}}
+
+### Cleanup User A's contact (200)
+DELETE {{endpoint}}/people/{{contactId}}
+Authorization: Bearer {{tokenA}}
+
+### Cleanup User B's contact (200)
+DELETE {{endpoint}}/people/{{contactBId}}
+Authorization: Bearer {{tokenB}}

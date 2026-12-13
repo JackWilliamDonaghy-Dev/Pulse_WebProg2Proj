@@ -43,7 +43,8 @@ describe("Interaction API Integration Tests", () => {
             const person = await PersonModel.create({
                 firstName: "InteractionTest",
                 lastName: "Temporary",
-                frequencyDays: 7
+                frequencyDays: 7,
+                ownerId: userId
             });
 
             personId = person.id;
