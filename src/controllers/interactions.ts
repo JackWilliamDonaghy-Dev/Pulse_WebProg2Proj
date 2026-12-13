@@ -14,6 +14,8 @@ const interactionService = new InteractionService();
  *     responses:
  *       200:
  *         description: List of interactions
+ *       401:
+ *         description: Missing, invalid or expired token
  *       500:
  *         description: Server error
  *   post:
@@ -30,6 +32,8 @@ const interactionService = new InteractionService();
  *         description: Interaction created
  *       400:
  *         description: Invalid data
+ *       401:
+ *         description: Missing, invalid or expired token
  *       500:
  *         description: Server error
  *
@@ -46,6 +50,8 @@ const interactionService = new InteractionService();
  *     responses:
  *       200:
  *         description: Interaction found
+ *       401:
+ *         description: Missing, invalid or expired token
  *       404:
  *         description: Interaction not found
  *       500:
@@ -70,6 +76,8 @@ const interactionService = new InteractionService();
  *         description: Interaction updated
  *       400:
  *         description: Invalid data
+ *       401:
+ *         description: Missing, invalid or expired token
  *       404:
  *         description: Interaction not found
  *       500:
@@ -86,6 +94,8 @@ const interactionService = new InteractionService();
  *     responses:
  *       200:
  *         description: Interaction deleted
+ *       401:
+ *         description: Missing, invalid or expired token
  *       404:
  *         description: Interaction not found
  *       500:

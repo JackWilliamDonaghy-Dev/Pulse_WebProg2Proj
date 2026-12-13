@@ -13,7 +13,19 @@ const options: swaggerJSDoc.Options = {
             { url: "/api/v1" }
         ]
     },
-    apis: ["./src/controllers/*.ts", "./src/models/*.ts"]
+    apis: ["./src/controllers/*.ts", "./src/models/*.ts"],
+    components: {
+        securitySchemes: {
+            BearerAuth: {
+                type: "http",
+                scheme: "bearer",
+                bearerFormat: "JWT"
+            }
+        }
+    },
+    security: [
+        { BearerAuth: [] }
+    ]
 };
 
 export const swaggerSpec = swaggerJSDoc(options);

@@ -45,6 +45,7 @@ export class AuthController {
  *     summary: Log in and receive a JWT
  *     tags:
  *       - Auth
+ *     security: []
  *     requestBody:
  *       required: true
  *       content:
@@ -63,12 +64,11 @@ export class AuthController {
  */
 
   login = async (req: Request, res: Response): Promise<void> => {
+    const { email, password } = req.body;
+    const result = await authService.login(email, password);
 
-      const { email, password } = req.body;
-      const token = await authService.login(email, password);
-
-      res.status(200).json({ token });
-  };
+    res.status(200).json(result);
+    };
 
   /**
    * @openapi
@@ -77,6 +77,7 @@ export class AuthController {
    *     summary: Get the logged-in user
    *     tags:
    *       - Auth
+   *        security:
    *     responses:
    *       200:
    *         description: The user the token belongs to

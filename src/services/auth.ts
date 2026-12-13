@@ -58,7 +58,7 @@ export class AuthService {
       return jwt.verify(token, env.jwtSecret, { algorithms: ['HS256'] }) as TokenPayload;
     }
 
-  async login(email: string, password: string): Promise<string> {
+  async login(email: string, password: string): Promise<{ token: string; user: PublicUser }> {
 
     const user = await UserModel.findOne({ email }).select('+passwordHash');
 
@@ -77,7 +77,17 @@ export class AuthService {
       await user.save();
     }
 
-    return this.createToken({ sub: user._id.toString(), email: user.email });
+    return {
+    token: this.createToken({
+        sub: user._id.toString(),
+        email: user.email
+    }),
+    user: {
+        _id: user._id.toString(),
+        name: user.name,
+        email: user.email
+    }
+};
   }
 
   async getUserById(id: string): Promise<PublicUser> {

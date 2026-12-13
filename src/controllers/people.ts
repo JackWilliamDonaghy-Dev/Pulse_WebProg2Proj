@@ -14,6 +14,8 @@ const personService = new PersonService();
  *     responses:
  *       200:
  *         description: List of people
+ *       401:
+ *         description: Missing, invalid or expired token
  *       500:
  *         description: Server error
  *   post:
@@ -30,6 +32,8 @@ const personService = new PersonService();
  *         description: Person created
  *       400:
  *         description: Invalid data
+ *       401:
+ *         description: Missing, invalid or expired token
  *       500:
  *         description: Server error
  *
@@ -48,6 +52,8 @@ const personService = new PersonService();
  *         description: Person found
  *       404:
  *         description: Person not found
+ *       401:
+ *         description: Missing, invalid or expired token
  *       500:
  *         description: Server error
  *   put:
@@ -70,6 +76,8 @@ const personService = new PersonService();
  *         description: Person updated
  *       400:
  *         description: Invalid data
+ *       401:
+ *         description: Missing, invalid or expired token
  *       404:
  *         description: Person not found
  *       500:
@@ -86,6 +94,8 @@ const personService = new PersonService();
  *     responses:
  *       200:
  *         description: Person deleted
+ *       401:
+ *         description: Missing, invalid or expired token
  *       404:
  *         description: Person not found
  *       500:
