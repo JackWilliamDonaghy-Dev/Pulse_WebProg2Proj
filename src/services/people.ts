@@ -9,8 +9,19 @@ import {
 export class PersonService {
 
     async getAllPeople(ownerId: string) {
-        return await PersonModel.find({ ownerId }).lean();
-    }
+    const people = await PersonModel.find({ ownerId }).lean();
+
+    return await Promise.all(
+        people.map(async person => ({
+            ...person,
+            manualLastContacted: person.lastContacted,
+            lastContacted: await this.getLastContacted(
+                person._id.toString(),
+                person.lastContacted
+            )
+        }))
+    );
+}
 
     async getPersonById(id: string, ownerId: string) {
         const person = await PersonModel.findById(id).lean();
@@ -25,7 +36,14 @@ export class PersonService {
             );
         }
 
-        return person;
+        return {
+            ...person,
+            manualLastContacted: person.lastContacted,
+            lastContacted: await this.getLastContacted(
+                person._id.toString(),
+                person.lastContacted
+            )
+        };
     }
 
     async createPerson(
@@ -37,7 +55,8 @@ export class PersonService {
             ownerId
         });
 
-        return await person.save();
+        await person.save();
+    return await this.getPersonById(person._id.toString(), ownerId);
     }
 
     async updatePerson(
@@ -47,11 +66,13 @@ export class PersonService {
     ) {
         await this.getPersonById(id, ownerId);
 
-        return await PersonModel.findOneAndUpdate(
+        await PersonModel.findOneAndUpdate(
             { _id: id, ownerId },
             personData,
             { returnDocument: "after" }
-        ).lean();
+        );
+
+        return await this.getPersonById(id, ownerId);
     }
 
     async deletePerson(id: string, ownerId: string) {
@@ -71,5 +92,25 @@ export class PersonService {
             _id: id,
             ownerId
         }).lean();
+    }
+
+    //for getting last contacted
+    private async getLastContacted(
+        personId: string,
+        manualDate: Date | null
+    ): Promise<Date | null> {
+
+        const latestInteraction = await InteractionModel
+            .findOne({ personId })
+            .sort({ date: -1 })
+            .lean();
+
+        if (!latestInteraction) {
+        return manualDate;
+        }
+        else if (manualDate && manualDate > latestInteraction.date) {
+            return manualDate;
+        }
+        return latestInteraction.date;
     }
 }
